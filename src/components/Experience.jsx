@@ -55,6 +55,13 @@ export const Experience = () => {
   return (
     <>
       <CameraControls ref={cameraControls} />
+      <ambientLight intensity={0.3} />
+      <directionalLight
+        position={[-5, 5, 5]}
+        castShadow
+        shadow-mapSize={[1024, 1024]}
+        intensity={1.5}
+      />
       <Environment preset="sunset" />
       {/* Wrapping Dots into Suspense to prevent Blink when Troika/Font is loaded */}
       <Suspense>

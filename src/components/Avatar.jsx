@@ -134,6 +134,47 @@ export function Avatar(props) {
 
   const group = useRef();
   const { actions, mixer } = useAnimations(animations, group);
+
+  useEffect(() => {
+    // Shadows
+    if (group.current) {
+      group.current.traverse((child) => {
+        if (child.isMesh) {
+          child.castShadow = true;
+          child.receiveShadow = true;
+        }
+      });
+    }
+
+    // Realism & Colors
+    if (materials.Wolf3D_Hair) materials.Wolf3D_Hair.color.set("black");
+
+    // Outfit - attempting to simulate a black dress by coloring top and bottom black
+    if (materials.Wolf3D_Outfit_Top) materials.Wolf3D_Outfit_Top.color.set("#111111"); // Near black
+    if (materials.Wolf3D_Outfit_Bottom) materials.Wolf3D_Outfit_Bottom.color.set("#111111");
+    if (materials.Wolf3D_Outfit_Footwear) materials.Wolf3D_Outfit_Footwear.color.set("#111111");
+
+    Object.keys(materials).forEach((key) => {
+      // Enforce black eyebrows if material exists
+      if (key.toLowerCase().includes("brow")) {
+        materials[key].color.set("black");
+      }
+
+      // Skin Tone - Warm Tan/Bronze
+      if (key.includes("Skin") || key.includes("Body") || key.includes("Head")) {
+        materials[key].color.set("#e0ac69"); // Warm tanner skin tone
+        materials[key].roughness = 0.4; // Slightly smoother for 'glam' look
+      }
+
+      // Eyes - Dark Brown
+      if (key.includes("Eye")) {
+        materials[key].color.set("#3b240e");
+      }
+
+      // Boost environment reflection
+      materials[key].envMapIntensity = 2.0;
+    });
+  }, [group, materials]);
   const [animation, setAnimation] = useState(
     animations.find((a) => a.name === "Idle") ? "Idle" : animations[0].name // Check if Idle animation exists otherwise use first animation
   );
@@ -166,7 +207,7 @@ export function Avatar(props) {
             set({
               [target]: value,
             });
-          } catch (e) {}
+          } catch (e) { }
         }
       }
     });
@@ -257,7 +298,7 @@ export function Avatar(props) {
         }
         const value =
           nodes.EyeLeft.morphTargetInfluences[
-            nodes.EyeLeft.morphTargetDictionary[key]
+          nodes.EyeLeft.morphTargetDictionary[key]
           ];
         if (value > 0.01) {
           emotionValues[key] = value;
